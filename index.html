@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HSUMUN ECOFIN · Market Terminal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--pan:#070707;--line:#262626;--amber:#ffa028;--dim:#9a6418;--yel:#ffd000;--grn:#1fe07c;--red:#ff3b3b;--cy:#3cc8ff;--wh:#e6e6e6;--gr:#777}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--wh);font-family:"IBM Plex Mono",Menlo,Consolas,monospace;overflow:hidden}
+body{display:grid;grid-template-rows:42px 28px minmax(0,27vh) minmax(0,1fr) minmax(0,24vh) 30px 24px;gap:3px;padding:3px}
+.bar{display:flex;align-items:center;gap:18px;background:#0b0b0b;border-bottom:1px solid var(--line);padding:0 10px;font-size:13px}
+.logo{background:var(--amber);color:#000;font-weight:700;padding:3px 8px;letter-spacing:1px}
+.ttl{color:var(--amber);font-weight:600;letter-spacing:2px}
+.sp{flex:1}.k{color:var(--gr)}.v{color:var(--yel);font-weight:600}
+button{font:inherit;cursor:pointer}
+.btn{background:#1a1a1a;color:var(--amber);border:1px solid var(--dim);padding:4px 10px;font-size:12px;letter-spacing:1px}
+.btn:hover{background:var(--amber);color:#000}
+.tape{overflow:hidden;white-space:nowrap;background:#050505;border-bottom:1px solid var(--line);font-size:13px;line-height:28px}
+.tape .in{display:inline-block;animation:scroll 70s linear infinite}
+.tape span.it{margin-right:34px}.tape b{color:var(--amber);font-weight:600}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.row{display:grid;gap:3px;min-height:0}
+.r3{grid-template-columns:repeat(5,1fr) 1.15fr}.r4{grid-template-columns:1.45fr 1fr}.r5{grid-template-columns:1.3fr 1fr 1.1fr}
+.p{background:var(--pan);border:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden;position:relative}
+.ph{font-size:11px;color:var(--amber);letter-spacing:1.5px;padding:4px 8px;border-bottom:1px solid #1a1a1a;text-transform:uppercase;display:flex;justify-content:space-between}
+.ph i{color:var(--gr);font-style:normal}
+.dial{align-items:center;justify-content:space-between;padding-bottom:6px}
+.dial svg{width:92%;flex:1;min-height:0}
+.dv{font-size:clamp(18px,3.4vh,40px);font-weight:700;line-height:1}
+.dv small{font-size:45%;color:var(--gr)}
+.dd{font-size:11px;color:var(--gr);text-align:center}
+.needle{transition:transform 1.2s cubic-bezier(.3,1.4,.5,1);transform-origin:100px 100px}
+.cls{color:var(--red);letter-spacing:2px;font-size:clamp(13px,2vh,22px)}
+.md{font-size:clamp(11px,1.45vh,15px);padding:4px 8px;display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;align-content:space-evenly;flex:1}
+.md .n{color:var(--amber)}
+.up{color:var(--grn)}.dn{color:var(--red)}
+canvas{width:100%;flex:1;min-height:0;display:block}
+.chh{display:flex;gap:16px;align-items:baseline;padding:5px 8px;font-size:13px;border-bottom:1px solid #1a1a1a}
+.chh .tk{background:var(--amber);color:#000;font-weight:700;padding:1px 6px}
+.chh .px{font-size:20px;font-weight:700}
+.halt{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);font-size:26px;font-weight:700;letter-spacing:3px;padding:10px 22px;border:2px solid;background:#000c;display:none}
+table{width:100%;border-collapse:collapse;font-size:clamp(11px,1.55vh,16px)}
+th{color:var(--gr);font-weight:500;font-size:10px;text-align:right;padding:4px 6px;border-bottom:1px solid var(--line);letter-spacing:1px}
+td{text-align:right;padding:0 6px;border-bottom:1px solid #141414}
+.p>table{flex:1}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover,tbody tr.sel{background:#1a1205}
+.tkc{color:var(--amber);font-weight:700}.nm{color:var(--gr);font-size:80%;margin-left:6px}
+.bar10{display:inline-block;width:46px;height:7px;background:#1c1c1c;margin-left:5px;position:relative;vertical-align:middle}
+.bar10::before{content:"";position:absolute;inset:0;width:calc(var(--v)*10%);background:var(--c)}
+.st{font-size:80%;padding:1px 5px;border:1px solid}
+.f-up{animation:fu .8s}.f-dn{animation:fd .8s}
+@keyframes fu{from{background:#0d5a2e}}@keyframes fd{from{background:#6a1010}}
+tr.failed td{color:#555;text-decoration:line-through}tr.failed td:last-child{text-decoration:none}
+.news{overflow:hidden;font-size:clamp(11px,1.5vh,15px);padding:2px 8px}
+.news div{padding:3px 0;border-bottom:1px dotted #222;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news .q{color:var(--gr)}.news .s{color:#000;background:var(--yel);padding:0 4px;margin:0 6px;font-size:85%;font-weight:600}
+.news .bk .s{background:var(--red);color:#fff}
+.stat{padding:6px 10px;font-size:clamp(11px,1.45vh,15px);display:flex;flex-direction:column;justify-content:space-evenly;flex:1}
+.segs{display:flex;gap:3px}.segs span{flex:1;height:9px;background:#1d1d1d}.segs span.on{background:var(--amber)}.segs span.now{background:var(--yel);box-shadow:0 0 8px var(--yel)}
+.phs{display:flex;gap:3px;font-size:9.5px}.phs span{flex:1;text-align:center;padding:2px 0;background:#141414;color:var(--gr)}.phs span.now{background:var(--amber);color:#000;font-weight:700}
+.moves{font-size:clamp(11px,1.45vh,15px);padding:4px 8px;flex:1}
+.moves div{display:grid;grid-template-columns:11em 1fr;gap:8px;padding:3px 0;border-bottom:1px dotted #222}
+.moves b{color:var(--amber);font-weight:600}.moves em{color:#ff7a6a;font-style:normal;display:block;font-size:88%}
+.crawl{overflow:hidden;white-space:nowrap;background:#140b00;border-top:1px solid var(--dim);line-height:30px;font-size:15px;display:flex}
+.crawl .lbl{background:var(--red);color:#fff;font-weight:700;padding:0 10px;z-index:1}
+.crawl .in{display:inline-block;padding-left:100%;animation:crawl 90s linear infinite;color:var(--yel)}
+@keyframes crawl{to{transform:translateX(-100%)}}
+.cmd{display:flex;align-items:center;gap:8px;font-size:12px;background:#0b0b0b;padding:0 8px;color:var(--amber)}
+.cmd .fk{background:var(--yel);color:#000;padding:0 6px;font-weight:600}
+.cur{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.breaking{position:fixed;left:0;right:0;top:34%;background:var(--red);color:#fff;font-size:clamp(22px,4.5vh,52px);font-weight:700;padding:18px 30px;text-align:center;letter-spacing:1px;display:none;z-index:50;box-shadow:0 0 60px #f008}
+.breaking small{display:block;font-size:40%;letter-spacing:6px;opacity:.85}
+body.panic{box-shadow:inset 0 0 120px #ff000055}
+.alarm{display:none;color:#fff;background:var(--red);padding:2px 10px;font-weight:700;letter-spacing:2px;animation:blink .8s steps(1) infinite}
+body.panic .alarm{display:inline}
+.collapse{position:fixed;inset:0;background:#300c;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:40;pointer-events:none;color:var(--red);font-size:6vh;font-weight:700;letter-spacing:6px;text-align:center}
+body.coll .collapse{display:flex}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:100}
+.box{background:#0b0b0b;border:1px solid var(--amber);padding:22px;width:340px;color:var(--amber)}
+.box input{width:100%;background:#000;border:1px solid var(--dim);color:var(--yel);font:inherit;padding:8px;margin:12px 0}
+.adm{position:fixed;top:0;right:0;bottom:0;width:440px;background:#0c0c0c;border-left:2px solid var(--amber);z-index:90;overflow-y:auto;padding:12px;font-size:12px;display:none}
+.adm h3{color:var(--amber);font-size:11px;letter-spacing:2px;margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.ar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0}
+.ar .c{display:flex;align-items:center;gap:4px}
+.ar .c button{width:24px;height:22px;background:#1a1a1a;color:var(--amber);border:1px solid #333}
+.ar .c input{width:56px;background:#000;color:var(--yel);border:1px solid #333;font:inherit;text-align:center;height:22px}
+.fc{border:1px solid var(--line);padding:6px;margin:6px 0}
+.fc .h{display:flex;justify-content:space-between;color:var(--amber);font-weight:600;margin-bottom:4px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+select,textarea{background:#000;color:var(--yel);border:1px solid #333;font:inherit}
+textarea{width:100%;height:54px;padding:4px}
+.on-btn{background:var(--amber)!important;color:#000!important}
+</style></head><body>
+
+<div class="bar">
+ <span class="logo">HSUMUN</span><span class="ttl">ECOFIN · CORPORATE COUNCIL MARKET TERMINAL</span>
+ <span class="alarm">⚠ PANIC EVENTS</span><span class="sp"></span>
+ <span><span class="k">HSU FIN IDX </span><span class="v" id="idx">1000.00</span> <span id="idxc"></span></span>
+ <span><span class="k">SESSION </span><span class="v" id="hq"></span></span>
+ <span><span class="k">PHASE </span><span class="v" id="hp"></span></span>
+ <span><span class="k">NY </span><span class="v" id="clk"></span></span>
+ <button class="btn" id="loginBtn">LOGIN</button>
+</div>
+<div class="tape"><div class="in" id="tape"></div></div>
+
+<div class="row r3" id="dials"></div>
+
+<div class="row r4">
+ <div class="p"><div class="ph"><span>02 // MARKET PRICE ACTION · CANDLES + VOLUME</span><i id="pin">AUTO-CYCLE · CLICK A FIRM TO PIN</i></div>
+  <div class="chh" id="chh"></div><canvas id="cv"></canvas><div class="halt" id="halt"></div></div>
+ <div class="p"><div class="ph"><span>03 // FIRM MONITOR · BALANCE SHEETS</span><i>CAP $B · 0–10 SCALES</i></div>
+  <table><thead><tr><th>FIRM</th><th>LAST</th><th>CHG%</th><th>CAP</th><th>LIQ</th><th>LEV</th><th>REP</th><th>POL</th><th>EXP</th><th>STATUS</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+
+<div class="row r5">
+ <div class="p"><div class="ph"><span>04 // TOP NEWS</span><i>HSN NEWSWIRE</i></div><div class="news" id="news"></div></div>
+ <div class="p"><div class="ph"><span>05 // COMMITTEE STATUS</span><i id="qof"></i></div><div class="stat" id="stat"></div></div>
+ <div class="p"><div class="ph"><span>06 // MARKET MOVES MENU</span><i id="mvp"></i></div><div class="moves" id="moves"></div></div>
+</div>
+<div class="crawl"><span class="lbl">HSN</span><div class="in" id="crawl"></div></div>
+<div class="cmd"><span class="fk">F8</span>EQUITY <span class="fk">F9</span>MTGE <span class="fk">F10</span>CRISIS <span style="margin-left:14px">ECOFIN &lt;GO&gt; <span class="cur">█</span></span><span class="sp" style="flex:1"></span><span class="k">PRESS F11 FOR FULL SCREEN · MAX 3 MARKET MOVES PER QUARTER</span></div>
+
+<div class="breaking" id="brk"></div>
+<div class="collapse">SYSTEMIC COLLAPSE<div style="font-size:2.5vh;letter-spacing:4px">SYSTEMIC RISK 10 · EVERY SCORE HALVED</div></div>
+<div class="modal" id="modal"><div class="box"><div>SECURITY LOGIN · DAIS ONLY</div>
+ <input type="password" id="pw" placeholder="PASSWORD"><div style="display:flex;gap:8px"><button class="btn" id="pwGo">&lt;GO&gt;</button><button class="btn" id="pwX">CANCEL</button><span id="pwErr" style="color:var(--red)"></span></div></div></div>
+<div class="adm" id="adm"></div>
+
+<script>
+// shortcut: client-side password, readable in page source. Fine against casual delegates; needs a backend for real security.
+const ADMIN_PASSWORD='ecofin2008';
+const KEY='hsumun-ecofin-v1';
+const QS=['Q1 2007','Q2 2007','Q3 2007','Q4 2007','Q1 2008','Q2 2008','Q3 2008','Q4 2008'],QM=[2,5,8,11];
+const PHASES=['HEADLINE','OPEN DEBATE','BACKROOM','MARKET MOVES','RESOLUTION','FALLOUT'];
+const IND=[{k:'housing',n:'HOUSING INDEX',d:'Home prices & mortgage demand',s:9},{k:'credit',n:'CREDIT LIQUIDITY',d:'How easily firms can borrow',s:8},
+ {k:'conf',n:'MARKET CONFIDENCE',d:'Investor & public trust',s:8},{k:'emp',n:'EMPLOYMENT',d:'Jobs in the real economy',s:7},{k:'sys',n:'SYSTEMIC RISK',d:'Hidden, interconnected danger',s:2,inv:1}];
+const F0=[
+ {id:'LEH',n:'Lehman Brothers',t:'Investment Bank',cap:19,liq:5,lev:30,rep:6,pol:3,exp:5,px:78.5},
+ {id:'GS',n:'Goldman Sachs',t:'Investment Bank',cap:36,liq:7,lev:25,rep:8,pol:8,exp:3,px:212},
+ {id:'C',n:'Citigroup',t:'Commercial Bank',cap:120,liq:6,lev:18,rep:7,pol:7,exp:6,px:54.1},
+ {id:'JPM',n:'JPMorgan Chase',t:'Commercial Bank',cap:115,liq:9,lev:12,rep:8,pol:7,exp:2,px:48.3},
+ {id:'AIG',n:'AIG',t:'Insurer',cap:100,liq:7,lev:10,rep:8,pol:6,exp:8,px:70.2},
+ {id:'CFC',n:'Countrywide',t:'Mortgage Lender',cap:15,liq:4,lev:20,rep:5,pol:5,exp:8,px:38.9},
+ {id:'MCO',n:"Moody's",t:'Rating Agency',cap:3,liq:8,lev:2,rep:8,pol:4,exp:4,px:62.4},
+ {id:'PAUL',n:'Paulson & Co.',t:'Hedge Fund · NAV',cap:5,liq:8,lev:4,rep:6,pol:3,exp:2,px:100,short:1},
+ {id:'FNM',n:'Fannie Mae',t:'GSE',cap:41,liq:6,lev:20,rep:7,pol:9,exp:5,px:63.8}];
+const STS={ACTIVE:'#1fe07c',WATCH:'#ffd000',DISTRESS:'#ff8a28',FAILED:'#ff3b3b','BAILED OUT':'#3cc8ff',ACQUIRED:'#888'};
+const LIM={cap:[-500,2000],lev:[1,40]};
+const MOVES=[['Originate Loans','+Capital, +Housing Index','Raises Exposure; weak loans raise Systemic Risk'],['Securitize (MBS/CDO)','Offload risk, raise Liquidity','Spreads risk to buyers; +1 Systemic Risk'],['Buy CDS Protection','Hedge your risk','Costs Capital; sellers take hidden liability'],['Sell CDS','Earn premiums','Massive losses if housing falls'],['Short the Market','Profit if indicators fall','Public shorting can trigger panic'],['Raise Leverage','Amplify returns','Wipeout risk if Liquidity drops'],['Inflate Ratings','Buy or sell favorable ratings','+Exposure; investigation risk'],['Lobby Regulators','Spend Pol. Capital to block rules','Backlash if exposed'],['Spread Rumors',"Hurt a rival's Rep & Liquidity",'Can backfire, run on you'],['Mark-to-Market Fight','Accounting that hides losses','Delays correction; +Systemic Risk'],['Fire Sale','Dump assets for cash','Drops prices for other holders'],['Merge / Acquire','Absorb a failing rival','Inherits their hidden Exposure'],['Request Bailout','Seek Fed / Treasury support','Costs Rep & Pol. Capital'],['Stay Quiet','Do nothing','Safe, but you miss opportunities']];
+const SEED=[['MEDIA','Home price growth stalls in many US regions; some markets show outright declines'],['HSN','New Century warns of rising loan repurchase demands from investors'],['HSN','Major banks report record profits from mortgage securitization'],['MEDIA','Prominent hedge fund manager tells clients he is preparing to bet against subprime'],['CONGRESS','Congressional leaders discuss, but do not advance, tougher mortgage lending rules']];
+const $=id=>document.getElementById(id),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+function fresh(){const ind=Object.fromEntries(IND.map(i=>[i.k,i.s]));return{q:0,ph:0,ind,prev:{...ind},firms:F0.map(f=>({cap:f.cap,liq:f.liq,lev:f.lev,rep:f.rep,pol:f.pol,exp:f.exp,st:'ACTIVE'})),rev:{sys:0,exp:0},bail:2,news:SEED.map(([s,t])=>({q:'Q1 2007',s,t}))}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(S));render()};
+// second window (admin on laptop screen, terminal on projector) stays in sync
+addEventListener('storage',e=>{if(e.key===KEY){S=JSON.parse(e.newValue)||fresh();render()}});
+
+/* ---------- price engine ---------- */
+function firmTarget(i){const f0=F0[i],f=S.firms[i],I=S.ind;if(f.st==='FAILED')return f0.px*.03;
+ let h=f0.short?.5*f.cap/f0.cap+.5*(1+.28*(9-I.housing)+.08*(8-I.conf))
+  :(.35*Math.min(Math.max(f.cap,0)/f0.cap,2.5)+.2*f.liq/f0.liq+.2*f.rep/f0.rep+.25*I.conf/8)*(.55+.45*I.housing/9);
+ h*={'BAILED OUT':.35,DISTRESS:.8,WATCH:.93}[f.st]||1;if(!f0.short)h*=1-.025*Math.max(0,I.sys-2);return f0.px*Math.max(h,.02)}
+const dais=(px,b)=>I=>px*Math.max(.02,(1-b)*I.conf/8+b*I.housing/9)*(1-.03*Math.max(0,I.sys-2));
+const MKT=[{s:'DJIA',px:12460,d:2,t:I=>12460*(.6+.25*I.conf/8+.15*I.emp/7)},{s:'SPX',px:1418.3,d:2,t:I=>1418.3*(.55+.3*I.conf/8+.15*I.emp/7)},
+ {s:'VIX',px:11.6,d:2,t:I=>11.6+(8-I.conf)*3.2+(I.sys-2)*1.6},{s:'CS-HPI',px:189.9,d:2,t:I=>189.9*(.7+.3*I.housing/9)},
+ {s:'LIBOR-OIS bp',px:9,d:1,t:I=>Math.max(4,9+(8-I.credit)*28+(I.sys-2)*6)},{s:'UST 10Y',px:4.7,d:3,t:I=>4.7-(8-I.conf)*.14},
+ {s:'UNEMP %',px:4.6,d:1,t:I=>4.6+(7-I.emp)*.75},{s:'FED FUNDS',px:5.25,d:2,t:I=>Math.max(.25,5.25-(8-I.credit)*.6-(8-I.conf)*.3)},
+ {s:'BSC',px:149.6,d:2,t:dais(149.6,.6)},{s:'MER',px:93.1,d:2,t:dais(93.1,.55)},{s:'MS',px:83.2,d:2,t:dais(83.2,.45)},
+ {s:'WM',px:43.9,d:2,t:dais(43.9,.8)},{s:'NRK LN',px:12.1,d:2,t:dais(12.1,.8)},{s:'FRE',px:65.4,d:2,t:dais(65.4,.7)}];
+const rn=()=>(Math.random()+Math.random()+Math.random()-1.5)*1.4;
+const inst=[...F0.map((f,i)=>({s:f.id,d:2,px:f.px,t:()=>firmTarget(i),firm:i})),...MKT.map(m=>({...m,t:()=>m.t(S.ind)}))];
+const CT=3;let tickN=0;
+function step(o){const tgt=o.t(),vol=.0022*(1+.22*S.ind.sys);const r=o.p;o.p=Math.max(.01,o.p+(tgt-o.p)*.035+o.p*vol*rn());
+ const c=o.cur;c.h=Math.max(c.h,o.p);c.l=Math.min(c.l,o.p);c.c=o.p;c.v+=(.4+Math.random())*(1+60*Math.abs(o.p-r)/r)}
+function roll(o){o.hist.push(o.cur);if(o.hist.length>90)o.hist.shift();o.cur={o:o.p,h:o.p,l:o.p,c:o.p,v:0}}
+for(const o of inst){o.p=o.t()*(.95+.1*Math.random());o.hist=[];o.cur={o:o.p,h:o.p,l:o.p,c:o.p,v:0};for(let k=0;k<90*CT;k++){step(o);if(k%CT==CT-1)roll(o)}o.open=o.hist[0].o}
+const halted=i=>S.firms[i].st==='ACQUIRED';
+
+/* ---------- dials ---------- */
+const P=(a,r)=>[100+r*Math.cos(a),100-r*Math.sin(a)];
+const arc=(v0,v1,r)=>{const a0=Math.PI*(1-v0/10),a1=Math.PI*(1-v1/10),[x0,y0]=P(a0,r),[x1,y1]=P(a1,r);return`M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`};
+function buildDials(){$('dials').innerHTML=IND.map(i=>{const z=i.inv?[[0,4,'#1fe07c'],[4,7,'#ffd000'],[7,10,'#ff3b3b']]:[[0,3,'#ff3b3b'],[3,6,'#ffd000'],[6,10,'#1fe07c']];
+ let t='';for(let v=0;v<=10;v++){const a=Math.PI*(1-v/10),[x0,y0]=P(a,70),[x1,y1]=P(a,v%5?76:80);t+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#666" stroke-width="${v%5?1:2}"/>`;if(v%5==0){const[x,y]=P(a,91);t+=`<text x="${x}" y="${y+3}" fill="#777" font-size="9" text-anchor="middle">${v}</text>`}}
+ return`<div class="p dial"><div class="ph" style="width:100%"><span>01 // ${i.n}</span><i>${i.inv?'HIDDEN':'0–10'}</i></div>
+ <svg viewBox="0 0 200 112">${z.map(([a,b,c])=>`<path d="${arc(a,b,84)}" stroke="${c}" stroke-width="7" fill="none" opacity=".85"/>`).join('')}${t}
+ <g class="needle" id="n-${i.k}"><path d="M100 100L97 100 100 32 103 100Z" fill="#ffa028"/></g><circle cx="100" cy="100" r="6" fill="#222" stroke="#ffa028" stroke-width="2"/></svg>
+ <div class="dv" id="v-${i.k}"></div><div class="dd" id="d-${i.k}"></div><div class="dd">${i.d}</div></div>`}).join('')
+ +`<div class="p"><div class="ph"><span>01 // MARKET DATA</span><i>LIVE</i></div><div class="md" id="md"></div></div>`}
+function renderDials(){for(const i of IND){const v=S.ind[i.k],hide=i.k==='sys'&&!S.rev.sys,n=$('n-'+i.k);
+ n.style.transform=`rotate(${(v/10)*180-90}deg)`;n.style.opacity=hide?0:1;
+ const dl=v-S.prev[i.k],col=(i.inv?-dl:dl)>0?'up':dl?'dn':'';
+ $('v-'+i.k).innerHTML=hide?'<span class="cls">██ CLASSIFIED ██</span>':`<span style="color:${i.inv?(v>=7?'#ff3b3b':v>=4?'#ffd000':'#1fe07c'):(v<=3?'#ff3b3b':v<6?'#ffd000':'#1fe07c')}">${v}</span><small>/10</small>`;
+ $('d-'+i.k).innerHTML=hide?'&nbsp;':`<span class="${col}">${dl>0?'▲':dl<0?'▼':'■'} ${dl>0?'+':''}${dl} QTD</span>`}}
+
+/* ---------- chart ---------- */
+let sel=0,pinned=0,cycle=0;const cv=$('cv'),cx=cv.getContext('2d');
+function draw(){const o=inst[sel],dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!=W*dpr||cv.height!=H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);const cs=[...o.hist,o.cur],ax=62,pw=W-ax,vh=H*.22,ph=H-vh-18;
+ let hi=Math.max(...cs.map(c=>c.h)),lo=Math.min(...cs.map(c=>c.l));const pad=(hi-lo)*.08||1;hi+=pad;lo-=pad;const y=v=>6+(hi-v)/(hi-lo)*(ph-12);
+ cx.font='11px IBM Plex Mono,monospace';cx.strokeStyle='#1b1b1b';cx.fillStyle='#777';cx.lineWidth=1;
+ for(let k=0;k<=6;k++){const v=lo+(hi-lo)*k/6,yy=y(v);cx.beginPath();cx.moveTo(0,yy);cx.lineTo(pw,yy);cx.stroke();cx.fillText(v.toFixed(2),pw+6,yy+4)}
+ const bw=pw/cs.length;for(let k=0;k<cs.length;k+=15){cx.beginPath();cx.moveTo(k*bw,0);cx.lineTo(k*bw,H-18);cx.stroke()}
+ const mv=Math.max(...cs.map(c=>c.v))||1;
+ cs.forEach((c,k)=>{const up=c.c>=c.o,x=k*bw+bw/2;cx.strokeStyle=cx.fillStyle=up?'#1fe07c':'#ff3b3b';
+  cx.beginPath();cx.moveTo(x,y(c.h));cx.lineTo(x,y(c.l));cx.stroke();const t=y(Math.max(c.o,c.c)),b=y(Math.min(c.o,c.c));cx.fillRect(x-bw*.35,t,bw*.7,Math.max(1,b-t));
+  const vv=c.v/mv*(vh-6);cx.globalAlpha=.8;cx.fillRect(x-bw*.38,H-18-vv,bw*.76,vv);cx.globalAlpha=1});
+ cx.strokeStyle='#ffa028';cx.lineWidth=1.5;cx.beginPath();cs.forEach((c,k)=>{const w=cs.slice(Math.max(0,k-19),k+1),m=w.reduce((a,b)=>a+b.c,0)/w.length;k?cx.lineTo(k*bw+bw/2,y(m)):cx.moveTo(bw/2,y(m))});cx.stroke();
+ const ly=y(o.p);cx.setLineDash([3,3]);cx.strokeStyle='#ffd000';cx.beginPath();cx.moveTo(0,ly);cx.lineTo(pw,ly);cx.stroke();cx.setLineDash([]);
+ cx.fillStyle=o.p>=o.open?'#1fe07c':'#ff3b3b';cx.fillRect(pw,ly-8,ax,16);cx.fillStyle='#000';cx.fillText(o.p.toFixed(2),pw+5,ly+4);
+ cx.fillStyle='#ffa028';cx.fillText('MA(20)',6,14);cx.fillStyle='#777';cx.fillText('VOLUME',6,H-vh-6);
+ const now=new Date();for(let k=0;k<cs.length;k+=15){const t=new Date(now-(cs.length-k)*CT*1000);cx.fillText(t.toTimeString().slice(0,5),k*bw+3,H-5)}
+ const f=F0[o.firm],ch=o.p-o.open;
+ $('chh').innerHTML=`<span class="tk">${f.id} US</span><span>${f.n} <span class="k">· ${f.t}</span></span><span class="px ${ch>=0?'up':'dn'}">${o.p.toFixed(2)}</span><span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(2)} (${(ch/o.open*100).toFixed(2)}%)</span><span class="k">O ${o.cur.o.toFixed(2)} H ${o.cur.h.toFixed(2)} L ${o.cur.l.toFixed(2)}</span>`;
+ const st=S.firms[sel].st,hb=$('halt');hb.style.display=['FAILED','BAILED OUT','ACQUIRED'].includes(st)?'block':'none';
+ hb.textContent={FAILED:'TRADING HALTED · FIRM FAILED','BAILED OUT':'GOVERNMENT RESCUE IN EFFECT',ACQUIRED:'DELISTED · ACQUIRED'}[st]||'';hb.style.color=hb.style.borderColor=STS[st]}
+
+/* ---------- table, tape, panels ---------- */
+const seg=(v,good=1)=>`${v}<span class="bar10" style="--v:${v};--c:${(good?v:10-v)<=3?'#ff3b3b':(good?v:10-v)<6?'#ffd000':'#1fe07c'}"></span>`;
+function renderTable(){$('tb').innerHTML=S.firms.map((f,i)=>`<tr data-i="${i}" class="${i==sel?'sel':''} ${f.st==='FAILED'?'failed':''}"><td><span class="tkc">${F0[i].id}</span><span class="nm">${F0[i].n}</span></td>
+ <td id="px${i}"></td><td id="ch${i}"></td><td>${f.cap}</td><td>${seg(f.liq)}</td><td style="color:${f.lev>=25?'#ff3b3b':f.lev>=15?'#ffd000':'inherit'}">${f.lev}x</td><td>${seg(f.rep)}</td><td>${seg(f.pol)}</td>
+ <td>${S.rev.exp?seg(f.exp,0):'<span style="color:#8a2a2a;letter-spacing:1px" title="hidden">▒▒▒</span>'}</td><td><span class="st" style="color:${STS[f.st]}">${f.st}</span></td></tr>`).join('');prices()}
+function prices(){inst.forEach((o,i)=>{if(o.firm===undefined)return;const p=$('px'+i),c=$('ch'+i),ch=(o.p-o.open)/o.open*100,txt=o.p.toFixed(2);
+ if(p.textContent&&p.textContent!==txt){p.className='';void p.offsetWidth;p.className=+p.textContent<o.p?'f-up':'f-dn'}p.textContent=txt;c.textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';c.className=ch>=0?'up':'dn'});
+ const fi=inst.filter(o=>o.firm!==undefined),idx=fi.reduce((a,o)=>a+o.p/F0[o.firm].px,0)/fi.length*1000,io=fi.reduce((a,o)=>a+o.open/F0[o.firm].px,0)/fi.length*1000;
+ $('idx').textContent=idx.toFixed(2);$('idxc').innerHTML=`<span class="${idx>=io?'up':'dn'}">${idx>=io?'▲':'▼'}${((idx/io-1)*100).toFixed(2)}%</span>`;
+ const md=inst.filter(o=>o.firm===undefined&&MKT.indexOf(MKT.find(m=>m.s===o.s))<8);
+ $('md').innerHTML=md.map(o=>{const ch=(o.p-o.open)/o.open*100;return`<span class="n">${o.s}</span><span>${o.p.toFixed(o.d)}</span><span class="${ch>=0?'up':'dn'}">${ch>=0?'+':''}${ch.toFixed(2)}%</span>`}).join('');
+ document.querySelectorAll('[data-s]').forEach(e=>{const o=inst.find(x=>x.s===e.dataset.s),ch=(o.p-o.open)/o.open*100;e.innerHTML=`<b>${o.s}</b> ${o.p.toFixed(o.d)} <span class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'}${Math.abs(ch).toFixed(2)}%</span>`})}
+$('tape').innerHTML=[0,1].map(()=>inst.map(o=>`<span class="it" data-s="${o.s}"></span>`).join('')).join('');
+let mvPage=0;function renderMoves(){const n=5,pg=Math.ceil(MOVES.length/n);mvPage%=pg;$('mvp').textContent=`PAGE ${mvPage+1}/${pg}`;
+ $('moves').innerHTML=MOVES.slice(mvPage*n,mvPage*n+n).map(m=>`<div><b>${m[0]}</b><span>${m[1]}<em>${m[2]}</em></span></div>`).join('')}
+function render(){const q=S.q,y=QS[q].slice(3);$('hq').textContent=QS[q];$('hp').textContent=PHASES[S.ph];renderDials();renderTable();
+ $('news').innerHTML=S.news.map(n=>`<div class="${n.b?'bk':''}"><span class="q">${n.q}</span><span class="s">${n.s}</span>${esc(n.t)}</div>`).join('');
+ $('crawl').innerHTML=S.news.map(n=>`<span style="margin-right:60px">■ ${n.s}: ${esc(n.t)}</span>`).join('');
+ $('qof').textContent=`QUARTER ${q+1} OF 8`;const failed=S.firms.filter(f=>f.st==='FAILED').length;
+ $('stat').innerHTML=`<div><span class="k">TIMELINE </span>Q1 2007 → Q4 2008</div><div class="segs">${QS.map((_,k)=>`<span class="${k<q?'on':k==q?'now':''}"></span>`).join('')}</div>
+ <div class="phs">${PHASES.map((p,k)=>`<span class="${k==S.ph?'now':''}">${p}</span>`).join('')}</div>
+ <div><span class="k">BAILOUTS REMAINING </span><span style="color:var(--cy);font-weight:700">${'■ '.repeat(S.bail)}${'□ '.repeat(Math.max(0,2-S.bail))}</span> ${S.bail}/2</div>
+ <div><span class="k">INDUSTRY DIRECTIVES </span>7 of 10 votes · voluntary compliance</div>
+ <div><span class="k">DOOMSDAY </span><span style="color:#ffd000">SR 7 → PANIC</span> · <span style="color:#ff3b3b">SR 10 → COLLAPSE</span></div>
+ <div><span class="k">FIRMS </span><span class="up">${9-failed} SOLVENT</span> · <span class="dn">${failed} FAILED</span></div>`;
+ document.body.classList.toggle('panic',S.ind.sys>=7);document.body.classList.toggle('coll',S.ind.sys>=10);if(admin)renderAdmin()}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+$('tb').onclick=e=>{const r=e.target.closest('tr');if(!r)return;sel=+r.dataset.i;pinned=Date.now();$('pin').textContent='PINNED · '+F0[sel].id;renderTable();draw()};
+
+/* ---------- admin ---------- */
+let admin=sessionStorage.getItem('adm')==='1';
+$('loginBtn').onclick=()=>{if(admin){$('adm').style.display=$('adm').style.display==='block'?'none':'block';renderAdmin()}else{$('modal').style.display='flex';$('pw').value='';$('pwErr').textContent='';$('pw').focus()}};
+$('pwX').onclick=()=>$('modal').style.display='none';
+const tryLogin=()=>{if($('pw').value===ADMIN_PASSWORD){admin=true;sessionStorage.setItem('adm','1');$('modal').style.display='none';$('adm').style.display='block';setBtn();renderAdmin()}else $('pwErr').textContent='ACCESS DENIED'};
+$('pwGo').onclick=tryLogin;$('pw').onkeydown=e=>e.key==='Enter'&&tryLogin();
+const setBtn=()=>$('loginBtn').textContent=admin?'ADMIN ▸':'LOGIN';setBtn();
+const ctl=(lbl,path,v)=>`<div class="ar"><span>${lbl}</span><span class="c"><button data-p="${path}" data-d="-1">−</button><input data-p="${path}" value="${v}"><button data-p="${path}" data-d="1">+</button></span></div>`;
+function renderAdmin(){if($('adm').style.display!=='block')return;const a=$('adm');const sy=a.scrollTop;
+ a.innerHTML=`<div class="ar"><b style="color:var(--amber)">DAIS CONTROL PANEL</b><span><button class="btn" data-a="close">HIDE</button> <button class="btn" data-a="logout">LOGOUT</button></span></div>
+ <h3>SESSION</h3><div class="ar"><span>Quarter</span><span class="c"><button data-a="q-">◀</button><b style="color:var(--yel);width:80px;text-align:center">${QS[S.q]}</b><button data-a="q+">▶</button></span></div>
+ <div style="display:flex;flex-wrap:wrap;gap:3px">${PHASES.map((p,k)=>`<button class="btn ${k==S.ph?'on-btn':''}" data-a="ph${k}">${p}</button>`).join('')}</div>
+ <h3>WORLD INDICATORS (0–10)</h3>${IND.map(i=>ctl(i.n,'ind.'+i.k,S.ind[i.k])).join('')}
+ <h3>VISIBILITY</h3><div class="ar"><span>Show Systemic Risk to public</span><button class="btn ${S.rev.sys?'on-btn':''}" data-a="rsys">${S.rev.sys?'SHOWN':'HIDDEN'}</button></div>
+ <div class="ar"><span>Show Exposure to public</span><button class="btn ${S.rev.exp?'on-btn':''}" data-a="rexp">${S.rev.exp?'SHOWN':'HIDDEN'}</button></div>
+ <h3>HEADLINE</h3><textarea id="hl" placeholder="Q2 2007: Two hedge funds tied to subprime collapse"></textarea>
+ <div class="ar"><select id="hs">${['HSN','MEDIA','FED','TREASURY','SEC','CONGRESS','DAIS'].map(s=>`<option>${s}</option>`).join('')}</select><label><input type="checkbox" id="hb"> BREAKING</label><button class="btn" data-a="push">PUSH</button><button class="btn" data-a="pop">UNDO LAST</button></div>
+ <h3>RULES</h3>${ctl('Bailouts remaining','bail',S.bail)}
+ <div class="ar"><button class="btn" data-a="contagion">CONTAGION: −1 LIQ ALL</button><button class="btn" data-a="halve">COLLAPSE: HALVE ALL</button></div>
+ <h3>FIRMS</h3>${S.firms.map((f,i)=>`<div class="fc"><div class="h"><span>${F0[i].id} · ${F0[i].n}</span><select data-st="${i}">${Object.keys(STS).map(s=>`<option ${s===f.st?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="fg">${[['Capital $B','cap'],['Liquidity','liq'],['Leverage x','lev'],['Reputation','rep'],['Political Cap','pol'],['Exposure','exp']].map(([l,k])=>ctl(l,`firms.${i}.${k}`,f[k])).join('')}</div></div>`).join('')}
+ <h3>DANGER</h3><button class="btn" data-a="reset" style="color:var(--red);border-color:var(--red)">RESET TO HANDBOOK START</button><p class="k" style="margin-top:10px">Tip: open this page in a second window on your laptop for controls, keep the first window fullscreen on the projector. Both stay in sync.</p>`;a.scrollTop=sy}
+function setPath(p,val){const ks=p.split('.'),k=ks.at(-1);let o=S;ks.slice(0,-1).forEach(x=>o=o[x]);const[mn,mx]=LIM[k]||(k==='bail'?[0,2]:[0,10]);
+ if(isNaN(val))return;const old=o[k];o[k]=cl(Math.round(val*10)/10,mn,mx);if(ks[0]==='ind'&&old!==o[k])flash();save()}
+const flash=()=>{};
+$('adm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=b.dataset.p,a=b.dataset.a;
+ if(p){let o=S;p.split('.').forEach(x=>o=o[x]);setPath(p,o+(+b.dataset.d));return}
+ if(a==='close')$('adm').style.display='none';
+ else if(a==='logout'){admin=false;sessionStorage.removeItem('adm');$('adm').style.display='none';setBtn()}
+ else if(a==='q+'||a==='q-'){const n=cl(S.q+(a==='q+'?1:-1),0,7);if(n!==S.q){S.q=n;S.ph=0;S.prev={...S.ind};inst.forEach(o=>o.open=o.p);S.news.unshift({q:QS[n],s:'HSN',t:`— ${QS[n]} TRADING SESSION OPENS —`})}save()}
+ else if(a.startsWith('ph')){S.ph=+a.slice(2);save()}
+ else if(a==='rsys'){S.rev.sys^=1;save()}else if(a==='rexp'){S.rev.exp^=1;save()}
+ else if(a==='push'){const t=$('hl').value.trim();if(!t)return;const n={q:QS[S.q],s:$('hs').value,t,b:$('hb').checked};S.news.unshift(n);S.news=S.news.slice(0,40);if(n.b)S.brk={...n,at:Date.now()};save()}
+ else if(a==='pop'){S.news.shift();save()}
+ else if(a==='contagion'){S.firms.forEach(f=>f.st!=='FAILED'&&(f.liq=Math.max(0,f.liq-1)));save()}
+ else if(a==='halve'){S.firms.forEach(f=>{f.cap=Math.round(f.cap*5)/10;f.liq=Math.floor(f.liq/2);f.rep=Math.floor(f.rep/2);f.pol=Math.floor(f.pol/2)});save()}
+ else if(a==='reset'&&confirm('Reset every value to the handbook start?')){S=fresh();inst.forEach(o=>o.open=o.p);save()}};
+$('adm').onchange=e=>{const t=e.target;if(t.dataset.p)setPath(t.dataset.p,parseFloat(t.value));if(t.dataset.st){S.firms[+t.dataset.st].st=t.value;save()}};
+
+/* ---------- loops ---------- */
+let lastBrk=0;function breaking(){const b=S.brk;if(b&&b.at!==lastBrk&&Date.now()-b.at<12000){lastBrk=b.at;const el=$('brk');el.innerHTML=`<small>BREAKING · ${b.s} · ${b.q}</small>${esc(b.t)}`;el.style.display='block';setTimeout(()=>el.style.display='none',12000-(Date.now()-b.at))}}
+setInterval(()=>{tickN++;for(const o of inst){if(o.firm!==undefined&&halted(o.firm))continue;step(o);if(tickN%CT==0)roll(o)}prices();draw();breaking();
+ if(Date.now()-pinned>60000){if(pinned){pinned=0;$('pin').textContent='AUTO-CYCLE · CLICK A FIRM TO PIN'}if(++cycle%15==0){sel=(sel+1)%9;renderTable()}}
+ if(tickN%9==0){mvPage++;renderMoves()}
+ const d=new Date();$('clk').textContent=`${String(QM[S.q%4]).padStart(2,'0')}/${String(Math.min(28,d.getDate())).padStart(2,'0')}/${QS[S.q].slice(-2)} ${d.toTimeString().slice(0,8)}`},1000);
+buildDials();render();renderMoves();draw();addEventListener('resize',draw);
+if(admin)$('adm').style.display='none';
+</script></body></html>
