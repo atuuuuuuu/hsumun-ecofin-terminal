@@ -253,7 +253,7 @@ let admin=sessionStorage.getItem('adm')==='1';
 $('loginBtn').onclick=()=>{if(admin){$('adm').style.display=$('adm').style.display==='block'?'none':'block';renderAdmin()}else{$('modal').style.display='flex';$('pw').value='';$('pwErr').textContent='';$('pw').focus()}};
 $('pwX').onclick=()=>$('modal').style.display='none';
 const tryLogin=()=>{if($('pw').value===ADMIN_PASSWORD){admin=true;sessionStorage.setItem('adm','1');$('modal').style.display='none';$('adm').style.display='block';setBtn();renderAdmin()}else $('pwErr').textContent='ACCESS DENIED'};
-$('pwGo').onclick=tryLogin;$('pw').onkeydown=e=>e.key==='Enter'&&tryLogin();
+$('pwGo').onclick=tryLogin;$('pw').onkeydown=e=>{if(e.key==='Enter')tryLogin()};
 const setBtn=()=>$('loginBtn').textContent=admin?'ADMIN ▸':'LOGIN';setBtn();
 const ctl=(lbl,path,v)=>`<div class="ar"><span>${lbl}</span><span class="c"><button data-p="${path}" data-d="-1">−</button><input data-p="${path}" value="${v}"><button data-p="${path}" data-d="1">+</button></span></div>`;
 function renderAdmin(){if($('adm').style.display!=='block')return;const a=$('adm');const sy=a.scrollTop;
